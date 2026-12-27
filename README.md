@@ -1,36 +1,240 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Picskrypt
+
+Picskrypt is a modern photo-sharing and visual discovery
+platform built with Next.js, TypeScript, MongoDB,
+and Prisma ORM.
+
+It is designed to provide a responsive and visually
+engaging experience for discovering, sharing, saving,
+and managing photos.
+
+## Features
+
+- Passwordless authentication with magic links
+- Google authentication
+- User onboarding
+- Photo uploading and management
+- Visual discovery feed
+- Photo likes and saves
+- Photo sharing
+- Image downloading
+- User profiles
+- Responsive masonry layouts
+- Rate limiting
+
+## Tech Stack
+
+### Frontend
+
+- Next.js 16
+- React 19
+- TypeScript
+- Tailwind CSS 4
+- Zustand
+- Lucide React
+- React Masonry CSS
+
+### Backend
+
+- Next.js Route Handlers
+- Node.js
+- JWT
+- bcryptjs
+
+### Database
+
+- MongoDB
+- Prisma ORM 6
+
+### Authentication
+
+- JSON Web Token (JWT)
+- Google Authentication
+- bcryptjs
+
+### Media Storage
+
+- Cloudinary
+
+### Email Services
+
+- EmailJS
+- Resend
+
+### Rate Limiting
+
+- Upstash Redis
+- Upstash Ratelimit
+
+### Security
+
+- Password hashing
+- JWT-based authentication
+- API rate limiting
+- Environment-based credential management
+
+## Project Structure
+
+```text
+picskrypt/
+├── app/
+├── components/
+├── hooks/
+├── lib/
+├── prisma/
+├── public/
+├── scripts/
+├── store/
+├── types/
+├── .env.local
+├── .gitignore
+├── eslint.config.mjs
+├── next.config.ts
+├── package.json
+├── postcss.config.mjs
+├── prisma.config.ts
+├── proxy.ts
+├── tsconfig.json
+└── README.md
+```
+
+### Directory Responsibilities
+
+| Directory     | Description                                          |
+| ------------- | ---------------------------------------------------- |
+| `app/`        | Application routes, layouts, pages and API endpoints |
+| `components/` | Reusable UI components                               |
+| `hooks/`      | Custom React hooks                                   |
+| `lib/`        | Shared utilities and service configurations          |
+| `prisma/`     | Database schema and Prisma configuration             |
+| `public/`     | Static assets                                        |
+| `scripts/`    | Project automation and utility scripts               |
+| `store/`      | Global state management                              |
+| `types/`      | TypeScript type definitions                          |
+
 
 ## Getting Started
 
-First, run the development server:
+### Prerequisites
+
+- Node.js
+- npm
+- MongoDB database
+- Cloudinary account
+- Upstash Redis database
+- Google OAuth credentials
+- Email service credentials
+
+### Installation
+
+Clone the repository:
+
+```bash
+git clone https://github.com/Kristal951/Picskrypt.git
+```
+
+Navigate into the project:
+
+```bash
+cd Picskrypt
+```
+
+Install dependencies:
+
+```bash
+npm install
+```
+
+### Environment Variables
+
+Create a `.env.local` file in the root directory.
+
+Configure the required environment variables for
+the database, authentication, media storage,
+email services, and Redis.
+
+### Database Setup
+
+Generate the Prisma Client:
+
+```bash
+npx prisma generate
+```
+
+Synchronize the Prisma schema with the MongoDB database:
+
+```bash
+npx prisma db push
+```
+
+Optionally, open Prisma Studio to inspect the database:
+
+```bash
+npx prisma studio
+```
+
+### Run the Development Server
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open http://localhost:3000 in your browser.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Available Scripts
 
-## Learn More
+| Command               | Description                                     |
+| --------------------- | ----------------------------------------------- |
+| `npm run dev`         | Start development server                        |
+| `npm run build`       | Generate Prisma Client and build for production |
+| `npm run start`       | Start production server                         |
+| `npm run lint`        | Run ESLint                                      |
+| `npm run type-check`  | Check TypeScript types                          |
+| `npm run postinstall` | Generate Prisma Client                          |
 
-To learn more about Next.js, take a look at the following resources:
+## Code Quality
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Picskrypt uses ESLint and TypeScript to maintain
+code quality and consistency.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Run linting:
 
-## Deploy on Vercel
+```bash
+npm run lint
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Run type checking:
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```bash
+npm run type-check
+```
+
+## Production Build
+
+```bash
+npm run build
+```
+
+Start the production server:
+
+```bash
+npm run start
+```
+
+## Screenshots
+
+Coming soon.
+
+## Author
+
+**Kristal Dev**
+
+Full-Stack Developer
+
+- GitHub: https://github.com/kristal951
+- Portfolio: https://kristaldev-portfolio.vercel.app
+
+## License
+
+All rights reserved.
