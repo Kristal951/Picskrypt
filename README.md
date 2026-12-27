@@ -224,7 +224,25 @@ npm run start
 
 ## Screenshots
 
-Coming soon.
+### Home Feed
+
+![Home Feed](docs/screenshots/home.png)
+
+### Authentication
+
+![Authentication](docs/screenshots/authentication.png)
+
+<!-- ### User Onboarding
+
+![User Onboarding](docs/screenshots/onboarding.png) -->
+
+### Photo Upload
+
+![Photo Upload](docs/screenshots/upload.png)
+
+### User Profile
+
+![User Profile](docs/screenshots/profile.png)
 
 ## Author
 
