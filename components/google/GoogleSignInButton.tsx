@@ -150,7 +150,7 @@ export default function GoogleSignInButton({
                             className="absolute inset-0 z-10 flex items-center justify-center gap-2 rounded-lg border border-border bg-muted text-sm font-medium text-muted-foreground"
                         >
                             <Loader2 className="h-4 w-4 animate-spin" />
-                            <span>Signing in...</span>
+                            <span>Signing you in...</span>
                         </div>
                     )}
                 </div>
