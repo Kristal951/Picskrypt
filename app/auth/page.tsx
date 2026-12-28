@@ -1,19 +1,10 @@
 "use client";
 
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import {
-  Mail,
-  ArrowRight,
-  Camera,
-  CheckCircle2,
-  RefreshCw,
-  Loader2,
-  Sparkles,
-  ShieldCheck,
-} from "lucide-react";
+import { ArrowRight, Loader2, Mail, MailCheck, RefreshCw } from "lucide-react";
 import { useUserStore } from "@/store/userStore";
 import { getMe } from "@/lib/api";
 import GoogleSignInButton from "@/components/google/GoogleSignInButton";
@@ -34,8 +25,11 @@ const Register = () => {
   const resetMagic = useUserStore((s) => s.resetMagic);
 
   const [googleError, setGoogleError] = useState("");
+  const [resending, setResending] = useState(false);
 
-  const emailValid = useMemo(() => EMAIL_RE.test(email.trim()), [email]);
+  const emailValid = EMAIL_RE.test(email.trim());
+  const sending = status === "sending";
+  const showSent = status === "sent" || resending;
 
   useEffect(() => {
     resetMagic();
@@ -63,233 +57,143 @@ const Register = () => {
 
   const onSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!emailValid || status === "sending") return;
+    if (!emailValid || sending || cooldown > 0) return;
+    setGoogleError("");
     sendLink();
   };
 
-  const usernamePreview = useMemo(() => {
-    const clean = email.trim();
-    if (!clean.includes("@")) return "";
-    return clean.split("@")[0];
-  }, [email]);
-
-  const progress = useMemo(() => {
-    if (status !== "sent") return 0;
-    return ((COOLDOWN_SECONDS - cooldown) / COOLDOWN_SECONDS) * 100;
-  }, [status, cooldown]);
+  const onResend = async () => {
+    setResending(true);
+    try {
+      await sendLink();
+    } finally {
+      setResending(false);
+    }
+  };
 
   return (
-    <div className="min-h-screen w-full bg-background text-foreground flex font-sans selection:bg-primary/20">
-      <aside className="hidden lg:flex w-[48%] relative overflow-hidden bg-slate-950">
-        <Image
-          src="https://images.unsplash.com/photo-1492691523567-6170c24e5fb9?auto=format&fit=crop&q=80&w=1200"
-          alt="Photography Background"
-          fill
-          sizes="48vw"
-          className="object-cover opacity-40 scale-105"
-        />
-        <div className="absolute inset-0 bg-linear-to-br from-indigo-500/20 via-transparent to-slate-950" />
-        <div className="absolute inset-0 bg-linear-to-t from-slate-950 via-slate-950/40 to-transparent" />
+    <main className="relative flex min-h-screen w-full items-center overflow-hidden justify-center p-4 font-sans text-foreground selection:bg-primary/20">
+      <Image
+        src="/assets/auth-bg-image.png"
+        alt=""
+        fill
+        priority
+        sizes="100vw"
+        className="object-cover"
+      />
+      <div className="absolute inset-0 bg-black/40" />
 
-        <div className="relative z-10 p-16 flex flex-col justify-between h-full w-full">
-          <Link href="/" className="group flex items-center gap-3">
-            <div className="bg-white/10 backdrop-blur-xl p-2.5 rounded-2xl border border-white/10 group-hover:bg-white/20 transition-all shadow-2xl">
-              <Camera className="w-6 h-6 text-white" />
-            </div>
-            <span className="text-2xl tracking-tighter text-white italic">
-              PicsKrypt
-            </span>
-          </Link>
-
-          <div className="max-w-md space-y-8">
-            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/5 border border-white/10 backdrop-blur-md shadow-inner">
-              <Sparkles className="w-3.5 h-3.5 text-indigo-400" />
-              <span className="text-[10px] uppercase tracking-[0.2em] text-indigo-100">
-                Creators First Platform
-              </span>
-            </div>
-
-            <h1 className="text-7xl text-white leading-[0.85] tracking-tighter">
-              Capture the <br />
-              <span className="text-transparent bg-clip-text bg-linear-to-r from-indigo-400 to-cyan-400">
-                Unseen.
-              </span>
+      <div className="relative z-10 w-full max-w-md space-y-6 rounded-xl bg-background p-6 shadow-2xl sm:p-8">
+        <div className="flex flex-col items-center gap-3 text-center">
+          <img src="/assets/mark.svg" alt="Picskrypt" className="h-12 w-auto md:h-14" />
+          <div className="space-y-1">
+            <h1 className="font-heading text-2xl font-bold">
+              {showSent ? "Check your email" : "Welcome to Picskrypt"}
             </h1>
-
-            <p className="text-slate-300 text-xl leading-relaxed font-medium opacity-90">
-              Your vision deserves a sanctuary. Join the most secure gallery for
-              modern visual storytellers.
+            <p className="text-base text-muted-foreground">
+              {showSent ? (
+                <>
+                  We sent a sign-in link to{" "}
+                  <span className="break-all font-medium text-foreground">{email}</span>
+                </>
+              ) : (
+                "Create your account and capture the unseen."
+              )}
             </p>
           </div>
-
-          <footer className="flex items-center gap-8 text-[10px] text-slate-500 uppercase tracking-widest">
-            <span className="text-slate-400">© 2026 PicsKrypt</span>
-            <Link
-              href="/privacy"
-              className="hover:text-white transition-colors"
-            >
-              Privacy
-            </Link>
-            <Link href="/terms" className="hover:text-white transition-colors">
-              Terms
-            </Link>
-          </footer>
         </div>
-      </aside>
 
-      {/* --- Right: Form Side --- */}
-      <main className="flex-1 flex items-center justify-center p-6 md:p-16">
-        <div className="w-full max-w-110 space-y-10 animate-in fade-in slide-in-from-bottom-6 duration-1000">
-          <div className="text-center lg:text-left">
-            <h2 className="text-5xl text-primary mb-2">
-              {status === "sent" ? "Check Email" : "Join Us"}
-            </h2>
-            <p className="text-slate-500 text-lg">
-              {status === "sent"
-                ? "We've sent a magic link to your inbox."
-                : "No passwords. Just your creative spark."}
-            </p>
+        {showSent ? (
+          <div className="space-y-4 text-center">
+            <MailCheck className="mx-auto h-10 w-10 text-primary" aria-hidden="true" />
+            <button
+              type="button"
+              onClick={onResend}
+              disabled={resending || cooldown > 0}
+              className="flex w-full items-center justify-center gap-2 rounded-md bg-primary py-3 text-white transition-opacity hover:opacity-90 disabled:opacity-40"
+            >
+              {resending ? (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              ) : (
+                <RefreshCw className="h-4 w-4" />
+              )}
+              {cooldown > 0 ? `Resend link in ${cooldown}s` : "Resend link"}
+            </button>
+            <button
+              type="button"
+              onClick={resetMagic}
+              className="text-sm text-muted-foreground underline underline-offset-4 hover:text-primary"
+            >
+              Use a different email
+            </button>
           </div>
+        ) : (
+          <div className="space-y-5">
+            <GoogleSignInButton redirectTo="/" onError={setGoogleError} className="w-full" />
 
-          {status !== "sent" ? (
-            <form onSubmit={onSubmit} className="space-y-6">
-              <GoogleSignInButton redirectTo="/" onError={setGoogleError} />
-              {googleError ? (
-                <p
-                  role="alert"
-                  className="text-center text-xs uppercase tracking-wider text-red-500"
-                >
-                  {googleError}
+            <div className="flex items-center gap-4 text-sm text-muted-foreground">
+              <div className="flex-1 border-t border-border" />
+              or
+              <div className="flex-1 border-t border-border" />
+            </div>
+
+            <form onSubmit={onSubmit} className="space-y-3">
+              <div className="relative">
+                <Mail
+                  aria-hidden="true"
+                  className="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-muted-foreground"
+                />
+                <input
+                  type="email"
+                  required
+                  autoComplete="email"
+                  aria-label="Email address"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="Enter your email address"
+                  className="w-full rounded-md border border-border bg-background py-3 pl-12 pr-4 outline-none focus:ring-2 focus:ring-primary"
+                />
+              </div>
+
+              {status === "error" && errorMsg && (
+                <p role="alert" className="text-sm text-red-500">
+                  {errorMsg}
                 </p>
-              ) : null}
-
-              <div className="relative flex items-center justify-center">
-                <div className="w-full border-t border-slate-100" />
-                <span className="absolute bg-white px-6 text-[10px] text-slate-400 uppercase tracking-[0.3em]">
-                  or
-                </span>
-              </div>
-              <div className="space-y-3">
-                <div className="relative group">
-                  <Mail
-                    className={`absolute left-5 top-1/2 -translate-y-1/2 w-5 h-5 transition-all ${emailValid ? "text-indigo-600" : "text-slate-400"}`}
-                  />
-                  <input
-                    type="email"
-                    required
-                    autoComplete="email"
-                    aria-label="Email address"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    placeholder="Enter your email address"
-                    className="w-full py-4 pl-14 pr-6 rounded-md bg-slate-100 focus:ring-2 focus:ring-primary focus:bg-white transition-all outline-none font-bold text-slate-900 placeholder:text-slate-400"
-                  />
-                </div>
-                {status === "error" && errorMsg && (
-                  <div
-                    role="alert"
-                    className="flex items-center gap-2 px-2 text-red-500"
-                  >
-                    <div className="h-1 w-1 rounded-full bg-red-500" />
-                    <p className="text-xs uppercase tracking-wider">
-                      {errorMsg}
-                    </p>
-                  </div>
-                )}
-              </div>
+              )}
 
               <button
                 type="submit"
-                disabled={!emailValid || status === "sending" || cooldown > 0}
-                className="w-full py-3 px-2 bg-primary text-white rounded-md text-lg shadow-2xl shadow-slate-900/20 hover:bg-primary hover:shadow-indigo-600/30 transition-all active:scale-[0.98] disabled:opacity-40 flex items-center justify-center gap-3 group"
+                disabled={!emailValid || sending || cooldown > 0}
+                className="flex w-full items-center justify-center gap-2 rounded-md bg-primary py-3 text-white transition-opacity hover:opacity-90 disabled:opacity-40"
               >
-                {status === "sending" ? (
-                  <Loader2 className="w-6 h-6 animate-spin" />
+                {sending ? (
+                  <Loader2 className="h-5 w-5 animate-spin" />
                 ) : cooldown > 0 ? (
-                  <>Try again in {cooldown}s</>
+                  `Try again in ${cooldown}s`
                 ) : (
                   <>
-                    Send Link
-                    <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
+                    Send link
+                    <ArrowRight className="h-5 w-5" />
                   </>
                 )}
               </button>
             </form>
-          ) : (
-            <div className="relative p-0.5 bg-linear-to-b from-indigo-500 to-accent rounded-[40px] shadow-2xl shadow-indigo-500/20 animate-in zoom-in-95 duration-500">
-              <div className="bg-white rounded-[38px] p-10 text-center">
-                <div className="w-20 h-20 bg-indigo-50 rounded-3xl flex items-center justify-center mx-auto mb-8 rotate-3 hover:rotate-0 transition-transform duration-500">
-                  <CheckCircle2 className="w-10 h-10 text-indigo-600" />
-                </div>
-
-                <h3 className="text-2xl text-slate-900 mb-3 tracking-tight">
-                  Hi {usernamePreview || "there"}!
-                </h3>
-                <p className="text-slate-500 font-bold leading-relaxed mb-8">
-                  We've sent a secure link to{" "}
-                  <span className="text-indigo-600">{email}</span>. Click it to
-                  unlock your gallery.
-                </p>
-
-                <div className="bg-slate-50 p-6 rounded-3xl border border-slate-100 mb-8">
-                  <div className="flex justify-between items-end mb-3">
-                    <span className="text-[10px] uppercase tracking-widest text-slate-400">
-                      Resend available in
-                    </span>
-                    <span className="text-xs text-indigo-600">
-                      {cooldown > 0 ? `${cooldown}s` : "Now"}
-                    </span>
-                  </div>
-                  <div className="h-2 w-full bg-slate-200 rounded-full overflow-hidden">
-                    <div
-                      className="h-full bg-indigo-600 transition-all duration-1000 ease-linear"
-                      style={{ width: `${progress}%` }}
-                    />
-                  </div>
-                </div>
-
-                <div className="space-y-4">
-                  <button
-                    type="button"
-                    onClick={sendLink}
-                    disabled={cooldown > 0}
-                    className="w-full py-4 rounded-2xl bg-accent text-white text-sm hover:scale-105 transition-all flex items-center justify-center gap-3 disabled:opacity-50 disabled:hover:scale-100"
-                  >
-                    <RefreshCw className="w-4 h-4" />
-                    Resend Magic Link
-                  </button>
-                  <button
-                    type="button"
-                    onClick={resetMagic}
-                    className="text-xs text-slate-400 uppercase tracking-widest hover:text-indigo-600 transition-colors"
-                  >
-                    Use different email
-                  </button>
-                </div>
-              </div>
-            </div>
-          )}
-
-          <div className="pt-8 text-center space-y-4">
-            <p className="text-slate-400 text-sm">
-              By continuing, you agree to our{" "}
-              <Link href="/terms" className="underline underline-offset-4 hover:text-indigo-600">
-                Terms
-              </Link>{" "}
-              and{" "}
-              <Link href="/privacy" className="underline underline-offset-4 hover:text-indigo-600">
-                Privacy Policy
-              </Link>
-              .
-            </p>
-            {/* <div className="flex items-center justify-center gap-2 text-[10px] text-slate-400 uppercase tracking-widest">
-              <ShieldCheck className="w-3.5 h-3.5" />
-              Passwordless secure sign-in
-            </div> */}
           </div>
-        </div>
-      </main>
-    </div>
+        )}
+
+        <p className="text-center text-sm text-muted-foreground">
+          By continuing, you agree to our{" "}
+          <Link href="/terms" className="underline underline-offset-4 hover:text-primary">
+            Terms
+          </Link>{" "}
+          and{" "}
+          <Link href="/privacy" className="underline underline-offset-4 hover:text-primary">
+            Privacy Policy
+          </Link>
+          .
+        </p>
+      </div>
+    </main>
   );
 };
 

@@ -33,6 +33,7 @@
     "react-masonry-css": "^1.0.16",
     "resend": "^6.30.0",
     "server-only": "^0.0.1",
+    "sonner": "^2.0.8",
     "zustand": "^5.0.11"
   },
   "devDependencies": {
