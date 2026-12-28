@@ -3,10 +3,10 @@
 import { useRef } from "react";
 import { useRouter } from "next/navigation";
 import { useUserStore } from "@/store/userStore";
-import { useToast } from "@/hooks/useToast";
 import { setLike, setSave, deletePicture } from "@/lib/api";
 import { absolutePhotoUrl, copyText, downloadUrl } from "@/lib/photo-utils";
 import { Picture } from "@/types/Photo";
+import { toast } from "sonner";
 
 interface Options {
   onPatch: (patch: Partial<Picture>) => void;
@@ -19,7 +19,6 @@ export function usePhotoActions(
 ) {
   const router = useRouter();
   const user = useUserStore((s) => s.user);
-  const { showToast } = useToast(); 
   const busy = useRef({ like: false, save: false, remove: false });
 
   const isOwner = !!user && user.id === photo.userId;
@@ -48,7 +47,7 @@ export function usePhotoActions(
       onPatch({ likedByMe: res.liked, likeCount: res.likeCount });
     } catch (err: any) {
       onPatch({ likedByMe: prevLiked, likeCount: prevCount });
-      showToast(err?.message || "Couldn't update like.", "error");
+      toast.error(err?.message || "Couldn't update like.");
     } finally {
       busy.current.like = false;
     }
@@ -65,10 +64,10 @@ export function usePhotoActions(
     try {
       const res = await setSave(photo.id, nextSaved);
       onPatch({ savedByMe: res.saved });
-      showToast(res.saved ? "Saved" : "Removed from saved", "success");
+      toast.success(res.saved ? "Saved" : "Removed from saved");
     } catch (err: any) {
       onPatch({ savedByMe: prevSaved });
-      showToast(err?.message || "Couldn't update save.", "error");
+      toast.success(err?.message || "Couldn't update save.");
     } finally {
       busy.current.save = false;
     }
@@ -85,10 +84,11 @@ export function usePhotoActions(
 
   const copyLink = async () => {
     const ok = await copyText(absolutePhotoUrl(photo.id));
-    showToast(
-      ok ? "Link copied" : "Couldn't copy the link",
-      ok ? "success" : "error",
-    );
+    if (ok) {
+      toast.success("Link copied.");
+    } else {
+      toast.error("Couldn't copy the link.");
+    }
   };
 
   const share = async () => {
@@ -121,10 +121,10 @@ export function usePhotoActions(
 
     try {
       await deletePicture(photo.id);
-      showToast("Photo deleted", "success");
+      toast.success("Photo deleted.");
       onDeleted?.();
     } catch (err: any) {
-      showToast(err?.message || "Couldn't delete the photo.", "error");
+      toast.error(err?.message || "Couldn't delete the photo.");
     } finally {
       busy.current.remove = false;
     }

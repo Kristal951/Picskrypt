@@ -16,8 +16,8 @@ import {
   X,
 } from "lucide-react";
 import { usePictureStore } from "@/store/pictureStore";
-import { useToast } from "@/hooks/useToast";
 import { prepareImage } from "@/lib/image";
+import { toast } from "sonner";
 
 const ACCEPTED = [
   "image/jpeg",
@@ -175,8 +175,6 @@ const UploadPicture = () => {
   const uploadPicture = usePictureStore(
     (state) => state.uploadPicture,
   );
-
-  const { showToast } = useToast();
 
   const [file, setFile] = useState<File | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
@@ -463,10 +461,7 @@ const UploadPicture = () => {
     const cleanTitle = title.trim();
 
     if (!cleanTitle) {
-      showToast(
-        "Please add a title",
-        "error",
-      );
+      toast.error('Please add a title.')
       return;
     }
 
@@ -492,18 +487,12 @@ const UploadPicture = () => {
     try {
       await uploadPicture(formData);
 
-      showToast(
-        "Your photo is live",
-        "success",
-      );
+      toast.success('Your photo is live')
 
       router.push("/");
     } catch (err: any) {
-      showToast(
-        err?.message ||
-        "We couldn't post your photo. Please try again.",
-        "error",
-      );
+      toast.error(err?.message ||
+        "We couldn't post your photo. Please try again.")
 
       setSubmitting(false);
     }

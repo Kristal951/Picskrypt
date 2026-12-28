@@ -45,7 +45,6 @@ export const useUserStore = create<UserStore>()(
 
       sendMagicLink: async (opts) => {
         const cooldownSeconds = opts?.cooldownSeconds ?? 60;
-        const toast = opts?.toast;
 
         const { magicStatus, magicEmail, magicCooldown } = get();
         if (magicStatus === "sending" || magicCooldown > 0) return;
@@ -65,10 +64,6 @@ export const useUserStore = create<UserStore>()(
           await requestMagicLink(clean);
 
           set({ magicStatus: "sent", magicCooldown: cooldownSeconds });
-          toast?.(
-            "If an account exists, a login link has been sent.",
-            "success",
-          );
         } catch (err: any) {
           const rateLimited = err instanceof ApiError && err.status === 429;
           const msg = rateLimited
@@ -82,7 +77,6 @@ export const useUserStore = create<UserStore>()(
             magicErrorMsg: msg,
             ...(rateLimited ? { magicCooldown: cooldownSeconds } : {}),
           });
-          toast?.(msg, "error");
         }
       },
     }),

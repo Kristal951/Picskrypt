@@ -55,7 +55,6 @@ export type UserStore = {
 
   sendMagicLink: (opts?: {
     cooldownSeconds?: number;
-    toast?: (msg: string, type: "success" | "error") => void;
   }) => Promise<void>;
 };
 
