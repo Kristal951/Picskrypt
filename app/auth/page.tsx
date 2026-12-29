@@ -81,7 +81,7 @@ const Register = () => {
         sizes="100vw"
         className="object-cover"
       />
-      <div className="absolute inset-0 bg-black/50" />
+      <div className="absolute inset-0 bg-black/60" />
 
       <div className="relative z-10 w-full max-w-md space-y-6 rounded-xl bg-background p-6 shadow-2xl sm:p-8">
         <div className="flex flex-col items-center gap-3 text-center">

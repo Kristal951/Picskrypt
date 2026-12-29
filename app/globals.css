@@ -12,6 +12,8 @@
   --border: 226 232 240;
   --destructive: 220 38 38;
   --destructive-foreground: 255 255 255;
+
+  --primary-foreground: 255 255 255;
 }
 
 @theme inline {
@@ -26,6 +28,8 @@
   --color-border: rgb(var(--border));
   --color-destructive: rgb(var(--destructive));
   --color-destructive-foreground: rgb(var(--destructive-foreground));
+
+  --color--primary-foreground : rgb(var(--primary-foreground));
 
   --font-sans: var(--font-inter);
   --font-heading: var(--font-space-grotesk);

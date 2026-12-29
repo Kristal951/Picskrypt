@@ -1,5 +1,14 @@
 import type { OnboardingInput, User } from "@/store/types";
 import { Picture } from "@/types/Photo";
+import axios from "axios";
+
+export const API = axios.create({
+  baseURL: "/api",
+  withCredentials: true,
+  headers: {
+    "Content-Type": "application/json",
+  },
+});
 
 export class ApiError extends Error {
   status: number;
